@@ -4,10 +4,9 @@
 const $ = id => document.getElementById(id);
 const REVISTA = 'Clepios';          // nombre que aparece en las citas
 const POR_TANDA = 40;
-const TEMAS = ['Psicosis','Internación','Interconsulta','Niños','Guardia','Género','Formación','Esquizofrenia','Familia','Trauma'];
 
 let articulos = [], numeros = [], autores = [];
-let filtro = {numero:0, autor:''}, visibles = POR_TANDA, visiblesAutores = 120;
+let filtro = {autor:''}, visibles = POR_TANDA, visiblesAutores = 120;
 
 // Minúsculas y sin tildes, para que "psicosis" y "Psicósis" coincidan
 const plano = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -68,33 +67,43 @@ function preparar(filas){
 }
 
 function armarControles(){
+  // Filas de la tarjeta: las 12 secciones que aparecen en más números
+  const porSeccion = new Map();
+  for (const a of articulos){
+    if (!porSeccion.has(a.seccion)) porSeccion.set(a.seccion, {total:0, numeros:new Set()});
+    const s = porSeccion.get(a.seccion); s.total++; s.numeros.add(a.numero);
+  }
+  const filas = [...porSeccion].sort((a,b) => b[1].numeros.size - a[1].numeros.size).slice(0,12);
+  for (const [s] of filas){
+    const b = el('button', '', s); b.type = 'button'; b.dataset.s = s; b.title = s;
+    b.onclick = () => { $('seccion').value = $('seccion').value === s ? '' : s; irAArticulos(); };
+    $('filas').append(b);
+  }
+  // Columnas: una por número. Hay perforación si el número tiene artículos de esa sección
   for (const [n, total] of numeros){
     const a = articulos.find(x => x.numero === n);
-    const b = el('button', 'lomo ' + ['a','b','c'][(+a.anio) % 3], n);
-    b.type = 'button'; b.dataset.n = n;
-    b.style.height = 44 + total*5 + 'px';
-    b.title = `Número ${n}, ${a.fecha}: ${total} artículos`;
-    b.setAttribute('aria-label', b.title);
-    b.onclick = () => { filtro.numero = filtro.numero === n ? 0 : n; irAArticulos(); };
+    const b = el('button', 'lomo'); b.type = 'button'; b.dataset.n = n;
+    const texto = `Número ${n}. ${a.fecha}. ${total} artículos`;
+    b.setAttribute('aria-label', texto);
+    for (const [, d] of filas) b.append(el('i', d.numeros.has(n) ? 'si' : ''));
+    if (n === 1 || n % 10 === 0) b.append(el('b', '', n));
+    b.onmouseenter = b.onfocus = () => $('visor').textContent = texto;
+    b.onclick = () => { $('numero').value = +$('numero').value === n ? 0 : n; irAArticulos(); };
     $('estante').append(b);
+    const o = el('option', '', `${n}. ${a.fecha}`); o.value = n; $('numero').append(o);
   }
-  const secciones = new Map();
-  articulos.forEach(a => secciones.set(a.seccion, (secciones.get(a.seccion) || 0) + 1));
-  [...secciones].sort((a,b) => a[0].localeCompare(b[0],'es')).forEach(([s,t]) => {
-    const o = el('option', '', `${s} (${t})`); o.value = s; $('seccion').append(o);
+  [...porSeccion].sort((a,b) => a[0].localeCompare(b[0],'es')).forEach(([s,d]) => {
+    const o = el('option', '', `${s} (${d.total})`); o.value = s; $('seccion').append(o);
   });
-  for (const t of TEMAS){
-    const b = el('button', '', t); b.type = 'button';
-    b.onclick = () => { $('texto').value = t; cambiar(); };
-    $('sugerencias').append(b);
-  }
 }
+
+const num = () => +$('numero').value;
 
 function buscar(){
   const palabras = plano($('texto').value).split(/[^a-z0-9]+/).filter(Boolean);
   const s = $('seccion').value, signo = $('orden').value === 'desc' ? -1 : 1;
   return articulos.filter(a =>
-    (!filtro.numero || a.numero === filtro.numero) &&
+    (!num() || a.numero === num()) &&
     (!filtro.autor || a.autores.includes(filtro.autor)) &&
     (!s || a.seccion === s) &&
     palabras.every(p => a.indice.includes(' ' + p))
@@ -104,22 +113,24 @@ function buscar(){
 const cita = a => `${a.autores.join('; ')} (${a.anio}). ${a.titulo}${/[.?!]$/.test(a.titulo) ? '' : '.'} ${REVISTA}, vol. ${a.vol}, n.º ${a.n} (#${a.numero}), p. ${a.pagina}.`;
 
 function ficha(a){
-  const f = el('article', 'articulo');
-  f.append(el('h3', '', a.titulo));
-  const au = el('p', 'datos');
-  a.autores.forEach(x => {
+  const f = el('article'), c = el('div');
+  c.append(el('h3', '', a.titulo));
+  const au = el('p', 'autores');
+  a.autores.forEach((x, i) => {
     const b = el('button', 'autor', x); b.type = 'button';
-    b.onclick = () => verAutor(x); au.append(b);
+    b.onclick = () => verAutor(x); au.append(i ? ', ' : '', b);
   });
-  f.append(au, el('p', 'resumen', a.resumen));
-  const d = el('p', 'datos');
-  const c = el('button', 'citar', 'Copiar cita'); c.type = 'button';
-  c.onclick = async () => {
-    try { await navigator.clipboard.writeText(cita(a)); c.textContent = 'Cita copiada'; }
-    catch { c.replaceWith(el('span', '', cita(a))); }    // si el navegador no deja copiar, la muestra
+  const copiar = el('button', 'citar', 'Copiar cita'); copiar.type = 'button';
+  copiar.onclick = async () => {
+    try { await navigator.clipboard.writeText(cita(a)); copiar.textContent = 'Cita copiada'; }
+    catch { copiar.replaceWith(el('span', '', cita(a))); }    // si el navegador no deja copiar, la muestra
   };
-  d.append(el('span', '', a.seccion), el('span', '', 'Página ' + a.pagina), c);
-  f.append(d);
+  const d = el('div', 'datos'); d.append(el('span', '', a.seccion), copiar);
+  c.append(au, d);
+  if (a.resumen){
+    const r = el('details'); r.append(el('summary', '', 'Resumen'), el('p', '', a.resumen)); c.append(r);
+  }
+  f.append(el('span', 'pagina', 'p. ' + a.pagina), c);
   return f;
 }
 
@@ -129,19 +140,19 @@ function dibujar(){
   for (const a of r.slice(0, visibles)){
     if (a.numero !== actual){
       actual = a.numero;
-      const s = el('section', 'numero'), h = el('header');
-      h.append(el('h2', '', 'N.º ' + a.numero), el('p', '', `${a.fecha}. Vol. ${a.vol}, n.º ${a.n}`));
-      grupo = el('div'); s.append(h, grupo); lista.append(s);
+      grupo = el('section', 'numero');
+      const h = el('h2'); h.append(el('b', '', a.numero), `${a.fecha}. Vol. ${a.vol}, n.º ${a.n}`); grupo.append(h); lista.append(grupo);
     }
     grupo.append(ficha(a));
   }
-  const donde = [filtro.numero && `en el número ${filtro.numero}`, filtro.autor && `de ${filtro.autor}`].filter(Boolean).join(' ');
+  const donde = [num() && `en el número ${num()}`, filtro.autor && `de ${filtro.autor}`].filter(Boolean).join(' ');
   $('cuenta').textContent = r.length
     ? `${r.length.toLocaleString('es-AR')} ${r.length === 1 ? 'artículo' : 'artículos'} ${donde}`
     : `Ningún artículo coincide${donde && ' ' + donde}. Probá con menos palabras o quitá los filtros.`;
-  $('limpiar').hidden = !(filtro.numero || filtro.autor || $('texto').value || $('seccion').value);
+  $('limpiar').hidden = !(num() || filtro.autor || $('texto').value || $('seccion').value);
   $('mas').hidden = r.length <= visibles;
-  document.querySelectorAll('.lomo').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === filtro.numero));
+  document.querySelectorAll('#filas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === $('seccion').value));
+  document.querySelectorAll('.lomo').forEach(b => b.setAttribute('aria-pressed', +b.dataset.n === num()));
 }
 
 function dibujarAutores(){
@@ -150,7 +161,7 @@ function dibujarAutores(){
   $('cuenta-autores').textContent = r.length ? `${r.length.toLocaleString('es-AR')} firmas, de mayor a menor cantidad de artículos` : 'Ninguna firma coincide. Probá solo con el apellido.';
   $('lista-autores').replaceChildren(...r.slice(0, visiblesAutores).map(([n,t]) => {
     const li = el('li'), b = el('button'); b.type = 'button';
-    b.append(el('span', '', n), el('b', '', t)); b.onclick = () => verAutor(n);
+    b.append(el('span', '', n), el('span', '', t)); b.onclick = () => verAutor(n);
     li.append(b); return li;
   }));
   $('mas-autores').hidden = r.length <= visiblesAutores;
@@ -159,8 +170,8 @@ function dibujarAutores(){
 function cambiar(){ visibles = POR_TANDA; dibujar(); }
 function irAArticulos(){ if (location.hash === '#autores') location.hash = 'articulos'; vista(); cambiar(); }
 function verAutor(n){
-  filtro = {numero:0, autor:n}; $('texto').value = ''; $('seccion').value = '';
-  irAArticulos(); document.querySelector('.pestanas').scrollIntoView();
+  filtro = {autor:n}; $('numero').value = 0; $('texto').value = ''; $('seccion').value = '';
+  irAArticulos(); document.querySelector('main').scrollIntoView();
 }
 function vista(){
   const au = location.hash === '#autores';
@@ -170,8 +181,8 @@ function vista(){
 }
 
 $('filtros').onsubmit = e => e.preventDefault();
-$('texto').oninput = $('seccion').onchange = $('orden').onchange = cambiar;
-$('limpiar').onclick = () => { filtro = {numero:0, autor:''}; $('texto').value = ''; $('seccion').value = ''; cambiar(); };
+$('texto').oninput = $('numero').onchange = $('seccion').onchange = $('orden').onchange = cambiar;
+$('limpiar').onclick = () => { filtro = {autor:''}; $('numero').value = 0; $('texto').value = ''; $('seccion').value = ''; cambiar(); };
 $('mas').onclick = () => { visibles += POR_TANDA; dibujar(); };
 $('texto-autor').oninput = () => { visiblesAutores = 120; dibujarAutores(); };
 $('mas-autores').onclick = () => { visiblesAutores += 240; dibujarAutores(); };

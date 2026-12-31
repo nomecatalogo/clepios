@@ -2,67 +2,57 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Índice de la revista Clepios</title>
-<meta name="claude:search" content="Catálogo consultable de los artículos de la revista Clepios, de residentes y profesionales en formación en salud mental, números 1 a 80 (1995-2020). Permite buscar por título, autor, sección, tema y número, y copiar la cita. Índice bibliográfico, hemeroteca, buscador de artículos. Azul cobalto con un estante de lomos de revista.">
+<title>Índices de la revista Clepios</title>
+<meta name="claude:search" content="Catálogo consultable de los artículos de la revista Clepios, de residentes y profesionales en formación en salud mental, números 1 a 80 (1995-2020). Permite buscar por título, autor, sección, palabra y número, y copiar la cita. Índice bibliográfico, hemeroteca. Estética retrofuturista sobria: una tarjeta perforada gris de 80 columnas, una por número, con acento naranja.">
 <meta name="description" content="Buscador de los artículos publicados en la revista Clepios entre 1995 y 2020: autor, título, sección, número y página.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@150,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;1,400&display=swap">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 
-<header class="tapa">
-  <div class="ancho">
-    <h1>Índice de la revista Clepios</h1>
-    <p class="bajada">Todo lo que publicaron residentes y profesionales en formación en salud mental, del número 1 al 80, entre 1995 y 2020. Cada lomo es un número: elegí uno o buscá abajo.</p>
-    <nav id="estante" class="estante" aria-label="Números de la revista"></nav>
-  </div>
+<header class="cabeza">
+  <h1>Índices de la revista Clepios</h1>
+  <p><em>Todo lo publicado por los residentes y profesionales en formación en salud mental, de 1995 a 2020</em></p>
 </header>
 
-<main class="ancho">
-  <div class="pestanas" role="group" aria-label="Vista">
-    <a href="#articulos" id="ver-articulos">Artículos</a>
-    <a href="#autores" id="ver-autores">Autores</a>
-  </div>
+<section class="tarjeta" aria-label="Mapa de la revista">
+  <div class="rollo"><div class="carton">
+    <div id="filas" class="filas"></div>
+    <div id="estante" class="columnas" role="group" aria-label="Números de la revista"></div>
+  </div></div>
+  <p id="visor" class="visor">Cada columna es un número; cada fila, una sección. Elegí una columna o una fila.</p>
+</section>
+
+<main>
+  <aside>
+    <nav aria-label="Vista"><a href="#articulos" id="ver-articulos">Artículos</a><a href="#autores" id="ver-autores">Autores</a></nav>
+    <form id="filtros">
+      <label>Buscar<input id="texto" type="search" autocomplete="off" placeholder="Título, autor o palabra"></label>
+      <label>Número<select id="numero"><option value="0">Todos</option></select></label>
+      <label>Sección<select id="seccion"><option value="">Todas</option></select></label>
+      <label>Orden<select id="orden"><option value="asc">Más antiguos primero</option><option value="desc">Más recientes primero</option></select></label>
+    </form>
+  </aside>
 
   <section id="vista-articulos">
-    <form id="filtros">
-      <label class="buscar">Buscar
-        <input id="texto" type="search" autocomplete="off" placeholder="Título, autor o tema">
-      </label>
-      <label>Sección
-        <select id="seccion"><option value="">Todas</option></select>
-      </label>
-      <label>Orden
-        <select id="orden"><option value="asc">Más antiguos primero</option><option value="desc">Más recientes primero</option></select>
-      </label>
-    </form>
-    <div id="sugerencias" class="sugerencias" aria-label="Búsquedas sugeridas"></div>
-    <div class="estado">
-      <p id="cuenta" role="status">Cargando el catálogo…</p>
-      <button id="limpiar" type="button" hidden>Quitar filtros</button>
-    </div>
+    <div class="estado"><p id="cuenta" role="status">Cargando el catálogo…</p><button id="limpiar" type="button" hidden>Quitar filtros</button></div>
     <div id="lista"></div>
     <button id="mas" class="mas" type="button" hidden>Mostrar más</button>
   </section>
 
   <section id="vista-autores" hidden>
-    <label class="buscar">Buscar autor
-      <input id="texto-autor" type="search" autocomplete="off" placeholder="Nombre o apellido">
-    </label>
-    <p id="cuenta-autores" role="status"></p>
-    <ul id="lista-autores" class="autores"></ul>
+    <label class="buscar-autor">Buscar autor<input id="texto-autor" type="search" autocomplete="off" placeholder="Nombre o apellido"></label>
+    <div class="estado"><p id="cuenta-autores" role="status"></p></div>
+    <ul id="lista-autores"></ul>
     <button id="mas-autores" class="mas" type="button" hidden>Mostrar más</button>
   </section>
 </main>
 
-<footer class="pie">
-  <div class="ancho">
-    <h2>Sobre este índice</h2>
-    <p>Es un catálogo independiente, sin fines de lucro. No es el sitio oficial de Clepios ni de su editorial. Reúne datos bibliográficos y resúmenes breves elaborados para el catálogo; no aloja ni enlaza los artículos.</p>
-    <p>El número de página corresponde a la revista impresa. No se indizan las agendas de eventos.</p>
-    <p>Correcciones y pedidos: no.me.catalogo@gmail.com. <a href="../">Ver los demás catálogos</a></p>
-  </div>
+<footer>
+  <p>Proyecto independiente: sin fines de lucro buscamos rescatar una memoria y hacer lazo. No es el sitio oficial de Clepios ni de la editorial. Reúne datos bibliográficos y resúmenes breves elaborados para el catálogo.</p>
+  <p>Web de consulta. Diseñada y administrada por Federico Brollo.</p>
+  <p>Correcciones, pedidos, sugerencias:<br>no.me.catalogo@gmail.com<br>Próximamente más catálogos.</p>
 </footer>
 
 <script src="app.js"></script>
