@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Índice de la revista Clepios</title>
+<meta name="claude:search" content="Catálogo consultable de los artículos de la revista Clepios, de residentes y profesionales en formación en salud mental, números 1 a 80 (1995-2020). Permite buscar por título, autor, sección, tema y número, y copiar la cita. Índice bibliográfico, hemeroteca, buscador de artículos. Azul cobalto con un estante de lomos de revista.">
+<meta name="description" content="Buscador de los artículos publicados en la revista Clepios entre 1995 y 2020: autor, título, sección, número y página.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<header class="tapa">
+  <div class="ancho">
+    <h1>Índice de la revista Clepios</h1>
+    <p class="bajada">Todo lo que publicaron residentes y profesionales en formación en salud mental, del número 1 al 80, entre 1995 y 2020. Cada lomo es un número: elegí uno o buscá abajo.</p>
+    <nav id="estante" class="estante" aria-label="Números de la revista"></nav>
+  </div>
+</header>
+
+<main class="ancho">
+  <div class="pestanas" role="group" aria-label="Vista">
+    <a href="#articulos" id="ver-articulos">Artículos</a>
+    <a href="#autores" id="ver-autores">Autores</a>
+  </div>
+
+  <section id="vista-articulos">
+    <form id="filtros">
+      <label class="buscar">Buscar
+        <input id="texto" type="search" autocomplete="off" placeholder="Título, autor o tema">
+      </label>
+      <label>Sección
+        <select id="seccion"><option value="">Todas</option></select>
+      </label>
+      <label>Orden
+        <select id="orden"><option value="asc">Más antiguos primero</option><option value="desc">Más recientes primero</option></select>
+      </label>
+    </form>
+    <div id="sugerencias" class="sugerencias" aria-label="Búsquedas sugeridas"></div>
+    <div class="estado">
+      <p id="cuenta" role="status">Cargando el catálogo…</p>
+      <button id="limpiar" type="button" hidden>Quitar filtros</button>
+    </div>
+    <div id="lista"></div>
+    <button id="mas" class="mas" type="button" hidden>Mostrar más</button>
+  </section>
+
+  <section id="vista-autores" hidden>
+    <label class="buscar">Buscar autor
+      <input id="texto-autor" type="search" autocomplete="off" placeholder="Nombre o apellido">
+    </label>
+    <p id="cuenta-autores" role="status"></p>
+    <ul id="lista-autores" class="autores"></ul>
+    <button id="mas-autores" class="mas" type="button" hidden>Mostrar más</button>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="ancho">
+    <h2>Sobre este índice</h2>
+    <p>Es un catálogo independiente, sin fines de lucro. No es el sitio oficial de Clepios ni de su editorial. Reúne datos bibliográficos y resúmenes breves elaborados para el catálogo; no aloja ni enlaza los artículos.</p>
+    <p>El número de página corresponde a la revista impresa. No se indizan las agendas de eventos.</p>
+    <p>Correcciones y pedidos: no.me.catalogo@gmail.com. <a href="../">Ver los demás catálogos</a></p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

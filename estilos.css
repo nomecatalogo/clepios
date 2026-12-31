@@ -1,0 +1,73 @@
+/* Colores: cambiá estos valores para cambiar todo el sitio */
+:root{
+  color-scheme:light dark;
+  --cobalto:#2340c4; --rosa:#ffb3c7; --amarillo:#ffd338; --blanco:#fff;
+  --fondo:light-dark(#fff,#10142b); --tinta:light-dark(#14183a,#eef0ff);
+  --suave:light-dark(#535a80,#aeb5da); --linea:light-dark(#cfd4ea,#343b66);
+  --enlace:light-dark(#2340c4,#a9b8ff);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.ancho{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px;box-shadow:0 0 0 5px #14183a}
+
+/* Tapa y estante */
+.tapa{background:var(--cobalto);color:#fff;padding-top:clamp(28px,5vw,56px)}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.bajada{max-width:62ch;margin:0 0 28px;font-size:17px}
+.estante{display:flex;flex-wrap:wrap;align-items:flex-end;row-gap:14px}
+.lomo{flex:1 0 28px;max-width:34px;border:0;border-left:1px solid var(--cobalto);border-bottom:5px solid #14183a;padding:8px 0 0;display:flex;justify-content:center;align-items:flex-start;font-size:13px;font-weight:600;color:#14183a;background:var(--blanco)}
+.lomo.b{background:var(--rosa)} .lomo.c{background:var(--amarillo)}
+.lomo:hover{filter:brightness(.9)}
+.lomo[aria-pressed=true]{background:#14183a;color:#fff}
+
+/* Filtros */
+.pestanas{display:flex;gap:24px;margin:28px 0 20px;border-bottom:1px solid var(--linea)}
+.pestanas a{padding:10px 0;font-weight:600;font-size:18px;color:var(--suave);text-decoration:none;border-bottom:4px solid transparent;margin-bottom:-1px}
+.pestanas a[aria-current]{color:var(--tinta);border-color:var(--enlace)}
+#filtros{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px}
+label{display:block;font-weight:600;font-size:14px}
+input,select{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;font-size:16px;font-weight:400;background:var(--fondo);border:1.5px solid var(--suave);border-radius:4px}
+.sugerencias{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px}
+.sugerencias button,.estado button,.autor,.citar{background:none;border:0;padding:0;color:var(--enlace);text-decoration:underline;text-underline-offset:3px;text-align:start}
+.sugerencias button,.estado button{min-height:44px}
+.estado{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center;margin-top:8px}
+.estado p,#cuenta-autores{font-weight:600;margin:10px 0}
+
+/* Resultados */
+.numero{display:grid;grid-template-columns:230px 1fr;gap:0 32px;border-top:3px solid var(--tinta);padding:18px 0 8px}
+.numero h2{margin:0;font-size:34px;line-height:1;font-weight:800}
+.numero header p{margin:6px 0 16px;color:var(--suave);font-size:15px}
+.articulo{padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid var(--linea)}
+.articulo:last-child{border:0;margin:0}
+.articulo h3{margin:0;font-size:20px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.articulo p{margin:4px 0 0}
+.resumen{font-family:Literata,Georgia,serif;max-width:68ch}
+.datos{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px;color:var(--suave)}
+.autor,.citar{min-height:28px}
+.mas{display:block;width:100%;min-height:52px;margin:12px 0 40px;background:var(--cobalto);color:#fff;border:0;border-radius:4px;font-weight:600}
+.autores{list-style:none;margin:0;padding:0;columns:3 260px;column-gap:32px}
+.autores li{break-inside:avoid;border-bottom:1px solid var(--linea)}
+.autores button{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:none;border:0;padding:6px 0;text-align:start}
+.autores button:hover{color:var(--enlace)}
+.autores b{font-weight:600;color:var(--suave)}
+
+.pie{background:var(--amarillo);color:#14183a;padding-block:32px;margin-top:40px}
+.pie h2{margin:0 0 8px;font-size:24px}
+.pie a{color:inherit}
+.pie p{margin:0 0 10px;max-width:72ch}
+
+@media(max-width:800px){
+  #filtros{grid-template-columns:1fr 1fr}.buscar{grid-column:1/-1}
+  .numero{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .estante{flex-wrap:nowrap;overflow-x:auto;margin-inline:-16px;padding-inline:16px}
+  .lomo{flex:0 0 38px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
